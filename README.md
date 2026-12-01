@@ -8,3 +8,7 @@ An application can receive a valid HTTPS request, authenticate the caller, and s
 | [Network defense in depth](network-defense.md) | Which routes and policies allow a private workload to invoke Amazon Bedrock? |
 
 The diagrams are original interpretations of the AWS reference patterns *Minimize Layer 7 Generative AI Threats* and *Gen AI Network Defense in Depth*. The verification tables specify expected behavior for a future deployment.
+
+## Review the private inference configuration
+
+[CloudFormation template](private-inference.template.json) · [Verification and evidence record](validation.md) · [Structural tests](test_template.py)

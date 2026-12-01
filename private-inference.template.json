@@ -1,0 +1,90 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Private Bedrock Runtime interface endpoint for an existing VPC and workload role.",
+  "Parameters": {
+    "VpcId": {
+      "Type": "AWS::EC2::VPC::Id"
+    },
+    "PrivateSubnetIds": {
+      "Type": "List<AWS::EC2::Subnet::Id>"
+    },
+    "WorkloadSecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup::Id"
+    },
+    "WorkloadRoleArn": {
+      "Type": "String",
+      "AllowedPattern": "arn:[^:]+:iam::[0-9]{12}:role/.+"
+    },
+    "ModelArn": {
+      "Type": "String",
+      "AllowedPattern": "arn:[^:]+:bedrock:[a-z0-9-]+::foundation-model/[a-zA-Z0-9:._-]+"
+    }
+  },
+  "Resources": {
+    "EndpointSecurityGroup": {
+      "Type": "AWS::EC2::SecurityGroup",
+      "Properties": {
+        "GroupDescription": "TLS from the designated workload group",
+        "VpcId": {
+          "Ref": "VpcId"
+        },
+        "SecurityGroupIngress": [
+          {
+            "IpProtocol": "tcp",
+            "FromPort": 443,
+            "ToPort": 443,
+            "SourceSecurityGroupId": {
+              "Ref": "WorkloadSecurityGroup"
+            }
+          }
+        ]
+      }
+    },
+    "RuntimeEndpoint": {
+      "Type": "AWS::EC2::VPCEndpoint",
+      "Properties": {
+        "VpcId": {
+          "Ref": "VpcId"
+        },
+        "VpcEndpointType": "Interface",
+        "PrivateDnsEnabled": true,
+        "ServiceName": {
+          "Fn::Sub": "com.amazonaws.${AWS::Region}.bedrock-runtime"
+        },
+        "SubnetIds": {
+          "Ref": "PrivateSubnetIds"
+        },
+        "SecurityGroupIds": [
+          {
+            "Ref": "EndpointSecurityGroup"
+          }
+        ],
+        "PolicyDocument": {
+          "Version": "2012-10-17",
+          "Statement": [
+            {
+              "Sid": "ApprovedModelFromWorkload",
+              "Effect": "Allow",
+              "Principal": {
+                "AWS": {
+                  "Ref": "WorkloadRoleArn"
+                }
+              },
+              "Action": "bedrock:InvokeModel",
+              "Resource": {
+                "Ref": "ModelArn"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "Outputs": {
+    "EndpointId": {
+      "Value": {
+        "Ref": "RuntimeEndpoint"
+      }
+    }
+  }
+}
