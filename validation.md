@@ -1,6 +1,6 @@
 # Private inference validation
 
-[CloudFormation example](private-inference.template.json) scopes an interface endpoint to a single AWS commercial-region Bedrock foundation model supporting direct invocation. Supply an existing VPC with DNS support and DNS hostnames, one private subnet per selected availability zone, an application security group, a role ARN and model ARN. It creates an endpoint and a security group. It does not create an identity policy, model subscription, firewall, workload, or route table. Interface endpoints incur charges when deployed.
+[CloudFormation template](private-inference.template.json) scopes an interface endpoint to a single AWS commercial-region Bedrock foundation model supporting direct invocation. Supply an existing VPC with DNS support and DNS hostnames, one private subnet per selected availability zone, an application security group, a role ARN and model ARN. It creates an endpoint and a security group. It does not create an identity policy, model subscription, firewall, workload, or route table. Interface endpoints incur charges when deployed.
 
 | Check | Evidence to record | Expected result |
 | --- | --- | --- |
@@ -11,6 +11,6 @@
 
 ## Evidence record
 
-The checks above are acceptance criteria. No AWS resources were created for this example. For each real observation record UTC timestamp, environment alias, caller role, DNS or HTTP result, request ID where applicable, expected result and reviewer interpretation. Redact account IDs and identifiers before sharing. Keep permission failures, missing model entitlement, unsupported inference mode, and connectivity failures separate.
+The checks above define deployment acceptance criteria. Live AWS validation is pending. For each test run, record UTC timestamp, environment alias, caller role, DNS or HTTP result, request ID where applicable, expected result and reviewer interpretation. Redact account IDs and identifiers before sharing. Keep permission failures, missing model entitlement, unsupported inference mode, and connectivity failures separate.
 
 Run `python -m unittest discover -v` for structural regression tests against the JSON template. Static tests do not verify DNS or authorization in an AWS account.
